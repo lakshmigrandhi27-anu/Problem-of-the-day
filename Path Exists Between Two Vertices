@@ -1,0 +1,30 @@
+import java.util.*;
+
+class Solution {
+    public boolean checkPath(ArrayList<ArrayList<Integer>> adj, int src, int dest) {
+        if (src == dest) return true;
+
+        int V = adj.size();
+        boolean[] visited = new boolean[V];
+        Queue<Integer> queue = new LinkedList<>();
+
+        visited[src] = true;
+        queue.offer(src);
+
+        while (!queue.isEmpty()) {
+            int curr = queue.poll();
+
+            for (int neighbor : adj.get(curr)) {
+                if (neighbor == dest) {
+                    return true;
+                }
+                if (!visited[neighbor]) {
+                    visited[neighbor] = true;
+                    queue.offer(neighbor);
+                }
+            }
+        }
+
+        return false;
+    }
+}
