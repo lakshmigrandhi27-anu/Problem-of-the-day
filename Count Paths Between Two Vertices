@@ -1,0 +1,39 @@
+import java.util.*;
+
+class Solution {
+    public int countPaths(ArrayList<ArrayList<Integer>> adj, int u, int v) {
+        int MOD = 1_000_000_007;
+        int V = adj.size();
+
+        int[] inDegree = new int[V];
+        for (int i = 0; i < V; i++) {
+            for (int neighbor : adj.get(i)) {
+                inDegree[neighbor]++;
+            }
+        }
+
+        Queue<Integer> queue = new LinkedList<>();
+        for (int i = 0; i < V; i++) {
+            if (inDegree[i] == 0) {
+                queue.offer(i);
+            }
+        }
+
+        int[] dp = new int[V];
+        dp[u] = 1;
+
+        while (!queue.isEmpty()) {
+            int curr = queue.poll();
+
+            for (int neighbor : adj.get(curr)) {
+                dp[neighbor] = (dp[neighbor] + dp[curr]) % MOD;
+                inDegree[neighbor]--;
+                if (inDegree[neighbor] == 0) {
+                    queue.offer(neighbor);
+                }
+            }
+        }
+
+        return dp[v];
+    }
+}
