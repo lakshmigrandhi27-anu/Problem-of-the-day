@@ -1,0 +1,32 @@
+import java.util.*;
+
+class Solution {
+    public boolean isCycle(ArrayList<ArrayList<Integer>> adj) {
+        int V = adj.size();
+        boolean[] visited = new boolean[V];
+
+        for (int start = 0; start < V; start++) {
+            if (!visited[start]) {
+                Queue<int[]> q = new ArrayDeque<>();
+                visited[start] = true;
+                q.offer(new int[]{start, -1});
+
+                while (!q.isEmpty()) {
+                    int[] curr = q.poll();
+                    int u = curr[0];
+                    int parent = curr[1];
+
+                    for (int v : adj.get(u)) {
+                        if (!visited[v]) {
+                            visited[v] = true;
+                            q.offer(new int[]{v, u});
+                        } else if (v != parent) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+}
