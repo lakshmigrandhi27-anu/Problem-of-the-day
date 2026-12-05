@@ -1,0 +1,72 @@
+class Solution {
+    // Function to find number of strongly connected components in the graph.
+    public int countSCC(ArrayList<ArrayList<Integer>> adj) {
+        int V = adj.size();
+        // 0 = unvisited, 1 = visiting, 2 = finished
+        int[] state = new int[V];
+        Deque<Integer> finishOrder = new ArrayDeque<>();
+
+        // Step 1: Iterative post-order DFS to record finishing times
+        for (int i = 0; i < V; i++) {
+            if (state[i] == 0) {
+                Deque<Integer> stack = new ArrayDeque<>();
+                stack.push(i);
+
+                while (!stack.isEmpty()) {
+                    int u = stack.peek();
+                    if (state[u] == 0) {
+                        state[u] = 1;
+                        for (int v : adj.get(u)) {
+                            if (state[v] == 0) {
+                                stack.push(v);
+                            }
+                        }
+                    } else {
+                        stack.pop();
+                        if (state[u] == 1) {
+                            state[u] = 2;
+                            finishOrder.push(u);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Step 2: Build the transpose (reversed) graph
+        ArrayList<ArrayList<Integer>> revAdj = new ArrayList<>(V);
+        for (int i = 0; i < V; i++) {
+            revAdj.add(new ArrayList<>());
+        }
+        for (int u = 0; u < V; u++) {
+            for (int v : adj.get(u)) {
+                revAdj.get(v).add(u);
+            }
+        }
+
+        // Step 3: Iterative DFS on the transpose graph in reverse finishing order
+        boolean[] visited = new boolean[V];
+        int sccCount = 0;
+
+        while (!finishOrder.isEmpty()) {
+            int start = finishOrder.pop();
+            if (!visited[start]) {
+                sccCount++;
+                Deque<Integer> stack = new ArrayDeque<>();
+                stack.push(start);
+                visited[start] = true;
+
+                while (!stack.isEmpty()) {
+                    int u = stack.pop();
+                    for (int v : revAdj.get(u)) {
+                        if (!visited[v]) {
+                            visited[v] = true;
+                            stack.push(v);
+                        }
+                    }
+                }
+            }
+        }
+
+        return sccCount;
+    }
+}
